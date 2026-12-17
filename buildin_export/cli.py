@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 from pathlib import Path
 from typing import Optional
@@ -25,10 +26,22 @@ from .urls import UrlError, normalize_input_url
 def _cmd_serve(args: argparse.Namespace) -> int:
     from .server import run_server
 
+    # Явный флаг сильнее окружения. Переменные HOST/PORT/DATA_DIR нужны для
+    # контейнеров (Layero, Docker): там порт передаётся платформой, а не флагом.
+    host = args.host or os.environ.get("HOST") or "127.0.0.1"
+    raw_port = args.port if args.port is not None else (os.environ.get("PORT") or "8000")
+    try:
+        port = int(raw_port)
+        if not 1 <= port <= 65535:
+            raise ValueError
+    except (TypeError, ValueError):
+        print(f"Некорректный порт: {raw_port!r}. Нужно целое число от 1 до 65535.", file=sys.stderr)
+        return 2
+    data_dir = args.data_dir or os.environ.get("DATA_DIR") or "data"
     return run_server(
-        host=args.host,
-        port=args.port,
-        data_dir=args.data_dir,
+        host=host,
+        port=port,
+        data_dir=data_dir,
         open_browser=not args.no_browser,
     )
 
@@ -123,9 +136,9 @@ def build_parser() -> argparse.ArgumentParser:
     sub = parser.add_subparsers(dest="command", metavar="КОМАНДА")
 
     serve = sub.add_parser("serve", help="Запустить веб-интерфейс")
-    serve.add_argument("--host", default="127.0.0.1", help="Адрес (по умолчанию только localhost)")
-    serve.add_argument("--port", type=int, default=8000, help="Порт (по умолчанию 8000)")
-    serve.add_argument("--data-dir", default="data", help="Папка для задач и архивов")
+    serve.add_argument("--host", default=None, help="Адрес (по умолчанию 127.0.0.1 или $HOST)")
+    serve.add_argument("--port", type=int, default=None, help="Порт (по умолчанию 8000 или $PORT)")
+    serve.add_argument("--data-dir", default=None, help="Папка для задач и архивов (по умолчанию data или $DATA_DIR)")
     serve.add_argument("--no-browser", action="store_true", help="Не открывать браузер автоматически")
     serve.set_defaults(func=_cmd_serve)
 
