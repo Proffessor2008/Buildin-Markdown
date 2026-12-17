@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Экспорт публичной страницы Buildin.ai в Markdown: вся ветка подстраниц, изображения, вложения и таблицы в одном ZIP-архиве.">
+  <meta name="theme-color" content="#f7f4ed">
+  <title>Buildin → Markdown — экспорт целой ветки страниц</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/styles.css?v=1.1.0">
+  <script src="/static/vendor/marked.umd.js?v=1.1.0" defer></script>
+  <script src="/static/vendor/purify.min.js?v=1.1.0" defer></script>
+  <script src="/static/app.js?v=1.1.0" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Перейти к содержимому</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/" aria-label="Buildin → Markdown, на главную">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40" width="38" height="38" fill="none">
+            <rect width="40" height="40" rx="12" fill="url(#bm-grad)"/>
+            <path d="M11 12.5h11.5l5.5 5.5v9.5H11z" stroke="#fff" stroke-width="2.1" stroke-linejoin="round"/>
+            <path d="M22.5 12.5V18H28" stroke="#fff" stroke-width="2.1" stroke-linejoin="round"/>
+            <path d="M20 21v6m0 0-2.8-2.8M20 27l2.8-2.8" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+            <defs><linearGradient id="bm-grad" x1="2" y1="2" x2="40" y2="40" gradientUnits="userSpaceOnUse"><stop stop-color="#ff704d"/><stop offset="1" stop-color="#dc3c65"/></linearGradient></defs>
+          </svg>
+        </span>
+        <span class="brand-text">Buildin <span class="brand-arrow" aria-hidden="true">→</span> Markdown</span>
+      </a>
+      <nav class="topnav" aria-label="Навигация по странице">
+        <a href="#how">Как это работает</a>
+        <a href="#inside">Что в архиве</a>
+        <a href="#faq">Вопросы</a>
+      </nav>
+      <a class="top-cta" href="#export">Начать экспорт</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy reveal">
+        <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Парсер публичных страниц Buildin.ai</p>
+        <h1 id="hero-title">Вся ветка Buildin — <span class="grad">в одном Markdown-архиве</span></h1>
+        <p class="lead">Вставьте ссылку на страницу — сервис прочитает её содержимое, найдёт вложенные страницы, пройдёт по ссылкам и соберёт аккуратную структуру файлов. Текст, таблицы, списки, цитаты, фото и вложения сохранятся, даже если выделение и копирование на странице отключены. А готовый экспорт можно сразу читать здесь же — в удобном виде и на графе ветки.</p>
+
+        <form id="export-form" class="export-form" novalidate>
+          <div class="url-field" id="url-field">
+            <span class="url-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="21" height="21" fill="none"><path d="M10 13a4.2 4.2 0 0 0 6 0l3-3a4.2 4.2 0 0 0-6-6l-1.2 1.2M14 11a4.2 4.2 0 0 0-6 0l-3 3a4.2 4.2 0 0 0 6 6l1.2-1.2" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+            </span>
+            <label class="sr-only" for="url-input">Ссылка на публичную страницу Buildin.ai</label>
+            <input id="url-input" name="url" type="url" inputmode="url" autocomplete="url" spellcheck="false" placeholder="https://buildin.ai/…/share/…" required aria-describedby="url-hint form-error">
+            <button id="submit-button" class="btn btn-primary btn-analyze" type="submit">
+              <span class="btn-label">Разобрать страницу</span>
+              <svg class="btn-icon" viewBox="0 0 24 24" width="19" height="19" fill="none" aria-hidden="true"><path d="M5 12h14m0 0-5.5-5.5M19 12l-5.5 5.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+          <p id="form-error" class="form-error" role="alert" hidden></p>
+          <div class="form-foot">
+            <p id="url-hint" class="field-hint">Нужна публичная ссылка вида <code>…/share/&lt;id&gt;</code>. Регистрация и вход не требуются.</p>
+            <div class="example-line">
+              <span>Пример:</span>
+              <button id="example-button" class="example-chip" type="button" data-example-url="https://buildin.ai/online-edu/share/0cff84bd-5165-47ed-9906-ac8aec201c34">Практическая работа по Linux <span aria-hidden="true">↗</span></button>
+            </div>
+          </div>
+
+          <details class="advanced" id="advanced-settings">
+            <summary>
+              <span class="advanced-title">
+                <svg viewBox="0 0 24 24" width="19" height="19" fill="none" aria-hidden="true"><path d="M4 7h10m4 0h2M4 17h2m4 0h10M4 12h4m4 0h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="16" cy="7" r="2" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="17" r="2" stroke="currentColor" stroke-width="1.8"/><circle cx="10" cy="12" r="2" stroke="currentColor" stroke-width="1.8"/></svg>
+                Настройки обхода
+              </span>
+              <span class="advanced-summary" id="settings-summary">до 100 страниц · глубина 5 · файлы до 20 МБ</span>
+              <span class="chevron" aria-hidden="true"></span>
+            </summary>
+            <div class="advanced-grid">
+              <label class="setting">
+                <span class="setting-label">Максимум страниц</span>
+                <input id="max-pages" name="max_pages" type="number" min="1" max="1000" step="1" value="100" inputmode="numeric">
+                <span class="setting-help">Защита от бесконечных веток</span>
+              </label>
+              <label class="setting">
+                <span class="setting-label">Глубина ссылок</span>
+                <input id="max-depth" name="max_depth" type="number" min="0" max="15" step="1" value="5" inputmode="numeric">
+                <span class="setting-help">0 — только исходная страница</span>
+              </label>
+              <label class="setting">
+                <span class="setting-label">Лимит файла, МБ</span>
+                <input id="max-asset-mb" name="max_asset_mb" type="number" min="0" max="2000" step="1" value="20" inputmode="decimal">
+                <span class="setting-help">0 — не скачивать вложения</span>
+              </label>
+              <label class="setting setting-switch">
+                <span class="switch-copy">
+                  <span class="setting-label">Переходить по вложенным страницам</span>
+                  <span class="setting-help">Если выключить, будет только одна страница</span>
+                </span>
+                <input id="follow-links" name="follow_links" type="checkbox" checked>
+                <span class="switch-ui" aria-hidden="true"></span>
+              </label>
+            </div>
+          </details>
+        </form>
+      </div>
+
+      <div class="hero-art reveal reveal-delay" aria-hidden="true">
+        <div class="art-orbit art-orbit-one"></div>
+        <div class="art-orbit art-orbit-two"></div>
+        <div class="file-window">
+          <div class="file-window-bar">
+            <span class="window-dots"><i></i><i></i><i></i></span>
+            <span>buildin-экспорт.zip</span>
+            <span class="window-size">ZIP</span>
+          </div>
+          <div class="file-window-body">
+            <div class="file-tree-art">
+              <div class="file-row file-row-root"><span class="file-ico ico-md">MD</span><strong>index.md</strong><span class="file-tag">корень</span></div>
+              <div class="file-branch">
+                <div class="file-folder"><span class="folder-ico">▾</span> pages/</div>
+                <div class="file-row"><span class="file-ico ico-md">MD</span> 01-основы-linux…<span class="file-ico ico-img">IMG</span></div>
+                <div class="file-row"><span class="file-ico ico-md">MD</span> 02-задание…<span class="file-tag">+12 веток</span></div>
+                <div class="file-nested"><span class="branch-elbow">└─</span> 01-sudo…<span class="file-ico ico-md">MD</span></div>
+              </div>
+              <div class="file-branch">
+                <div class="file-folder"><span class="folder-ico">▾</span> assets/</div>
+                <div class="asset-strip"><i></i><i></i><i></i><i></i><i></i><span>63 файла</span></div>
+              </div>
+              <div class="file-row file-row-muted"><span class="file-ico ico-json">JSON</span> manifest.json</div>
+            </div>
+          </div>
+          <div class="file-window-foot"><span class="pulse-dot"></span>Все ссылки относительные — архив можно открыть где угодно</div>
+        </div>
+        <div class="floating-chip chip-top"><strong>18</strong><span>страниц в ветке</span></div>
+        <div class="floating-chip chip-bottom"><span class="chip-check">✓</span><span>ссылки на подстраницы<br>уже внутри Markdown</span></div>
+      </div>
+    </section>
+
+    <section id="workspace" class="workspace" aria-live="polite" hidden>
+      <div id="progress-panel" class="panel progress-panel" hidden>
+        <div class="progress-head">
+          <div>
+            <p class="panel-kicker" id="progress-kicker">Идёт экспорт</p>
+            <h2 id="progress-title">Изучаем страницу и ветку</h2>
+            <p class="progress-message" id="progress-message">Загружаем данные…</p>
+          </div>
+          <div class="percent-badge"><span id="percent-value">0</span><small>%</small></div>
+        </div>
+        <progress id="progress-bar" class="progress-bar" max="100" value="0" aria-label="Прогресс экспорта">0%</progress>
+        <div class="progress-stats">
+          <div class="pstat"><span class="pstat-label">Страницы</span><strong id="pstat-pages">0 / 0</strong></div>
+          <div class="pstat"><span class="pstat-label">Вложения</span><strong id="pstat-assets">0 / 0</strong></div>
+          <div class="pstat"><span class="pstat-label">Скачано файлов</span><strong id="pstat-downloaded">0</strong></div>
+          <div class="pstat"><span class="pstat-label">Ошибок скачивания</span><strong id="pstat-links">0</strong></div>
+        </div>
+        <details class="log-box" id="log-box" open>
+          <summary><span class="log-dot" aria-hidden="true"></span>Журнал выполнения <span class="log-count" id="log-count"></span></summary>
+          <ul class="log-list" id="log-list" aria-label="Журнал выполнения"></ul>
+        </details>
+      </div>
+
+      <div id="error-panel" class="panel error-panel" role="alert" hidden>
+        <div class="error-icon" aria-hidden="true">!</div>
+        <div class="error-copy">
+          <p class="panel-kicker">Экспорт не удался</p>
+          <h2>Не получилось собрать Markdown</h2>
+          <p id="error-message">Произошла ошибка.</p>
+          <div class="error-actions">
+            <button id="retry-button" class="btn btn-dark" type="button">Попробовать снова</button>
+            <button id="error-new-button" class="btn btn-ghost" type="button">Изменить ссылку</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="result-panel" class="result-panel" hidden>
+        <div class="result-banner">
+          <div class="result-banner-copy">
+            <p class="panel-kicker success-kicker"><span class="success-check" aria-hidden="true">✓</span> Экспорт готов</p>
+            <h2 id="result-title">Страница собрана</h2>
+            <p class="result-subline"><span id="result-space"></span><a id="result-source" href="#" target="_blank" rel="noopener noreferrer">Открыть оригинал на Buildin.ai <span aria-hidden="true">↗</span></a></p>
+            <div class="result-chips">
+              <span class="result-chip" id="result-pages-chip">18 страниц</span>
+              <span class="result-chip" id="result-assets-chip">63 вложения</span>
+              <span class="result-chip" id="result-words-chip">42 000 слов</span>
+            </div>
+          </div>
+          <div class="download-wrap">
+            <a id="download-archive" class="btn btn-download" href="#" download>
+              <span class="download-arrow" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none"><path d="M12 3.5v11m0 0L8 10.5M12 14.5l4-4M5 17v2.5h14V17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+              <span><span class="download-label">Скачать ZIP-архив</span><small id="archive-name" class="download-meta">buildin-export.zip</small></span>
+            </a>
+            <p class="download-note">index.md + pages/ + assets/ + manifest.json <span id="archive-size"></span></p>
+          </div>
+        </div>
+
+        <div class="notice-box" id="notice-box" hidden>
+          <div class="notice-title"><span aria-hidden="true">!</span> Что стоит знать</div>
+          <ul id="notice-list"></ul>
+        </div>
+
+        <div class="result-stats" aria-label="Итоги экспорта">
+          <div class="rstat"><span class="rstat-ico" aria-hidden="true">▤</span><span class="rstat-label">Страниц в ветке</span><strong id="stat-pages">0</strong><small id="stat-pages-note">включая корневую</small></div>
+          <div class="rstat"><span class="rstat-ico" aria-hidden="true">◈</span><span class="rstat-label">Файлов скачано</span><strong id="stat-assets">0</strong><small id="stat-assets-note">фото и вложения</small></div>
+          <div class="rstat"><span class="rstat-ico" aria-hidden="true">↧</span><span class="rstat-label">Объём вложений</span><strong id="stat-bytes">0 МБ</strong><small id="stat-bytes-note">локальные файлы</small></div>
+          <div class="rstat"><span class="rstat-ico" aria-hidden="true">⌘</span><span class="rstat-label">Внутренних связей</span><strong id="stat-links">0</strong><small id="stat-links-note">переписаны на .md</small></div>
+        </div>
+
+        <div class="view-bar">
+          <div class="view-tabs" role="tablist" aria-label="Как показать экспорт">
+            <button id="view-tab-reader" class="view-tab is-active" type="button" role="tab" aria-selected="true" aria-controls="reader-view" data-view="reader">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" aria-hidden="true"><path d="M4.5 5.5c2.8-.7 5.3-.4 7.5 1 2.2-1.4 4.7-1.7 7.5-1v12c-2.8-.7-5.3-.4-7.5 1-2.2-1.4-4.7-1.7-7.5-1v-12Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 6.5v12" stroke="currentColor" stroke-width="1.7"/></svg>
+              Читать
+            </button>
+            <button id="view-tab-graph" class="view-tab" type="button" role="tab" aria-selected="false" aria-controls="graph-view" data-view="graph" tabindex="-1">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" aria-hidden="true"><circle cx="5.5" cy="12" r="2.3" stroke="currentColor" stroke-width="1.7"/><circle cx="18.2" cy="6.2" r="2.1" stroke="currentColor" stroke-width="1.7"/><circle cx="18.2" cy="17.8" r="2.1" stroke="currentColor" stroke-width="1.7"/><path d="M7.7 11.1 16 6.7m-8.3 5.2 8 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+              Граф ветки
+            </button>
+          </div>
+          <p class="view-note" id="view-note">Готовый Markdown уже отрендерен. Внутренние ссылки открывают страницы прямо здесь.</p>
+        </div>
+
+        <div id="reader-view" class="reader-view" role="tabpanel" aria-labelledby="view-tab-reader">
+          <div class="explorer">
+            <aside class="explorer-tree panel-lite" aria-label="Дерево страниц">
+              <div class="panel-lite-head">
+                <div>
+                  <p class="panel-kicker">Содержимое архива</p>
+                  <h3>Дерево ветки</h3>
+                </div>
+                <span class="count-badge" id="tree-count">0</span>
+              </div>
+              <div class="tree-scroll">
+                <ul class="tree-list" id="page-tree" aria-label="Страницы экспорта"></ul>
+              </div>
+              <p class="tree-footnote">Нажмите на страницу, чтобы открыть её здесь в читабельном виде. Кнопка со стрелкой скачивает отдельный Markdown-файл.</p>
+            </aside>
+
+            <section class="explorer-preview reader-panel panel-lite" id="reader-panel" aria-label="Читабельный просмотр страницы">
+              <div class="preview-head reader-toolbar">
+                <div class="preview-title-group">
+                  <p class="panel-kicker">Читабельный просмотр</p>
+                  <h3 id="preview-title">Выберите страницу</h3>
+                  <code id="preview-path" class="preview-path">—</code>
+                </div>
+                <div class="preview-actions">
+                  <button id="reader-source-toggle" class="btn btn-small btn-ghost" type="button" aria-pressed="false">Исходник</button>
+                  <button id="copy-md" class="btn btn-small btn-ghost" type="button">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true"><rect x="8" y="8" width="11" height="11" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" stroke="currentColor" stroke-width="1.7"/></svg>
+                    Копировать
+                  </button>
+                  <a id="download-md" class="btn btn-small btn-ghost" href="#" download>
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true"><path d="M12 4v10m0 0-4-4m4 4 4-4M5 19h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    Скачать .md
+                  </a>
+                </div>
+              </div>
+              <details class="reader-toc" id="reader-toc" hidden>
+                <summary>Содержание страницы</summary>
+                <nav class="reader-toc-nav" id="reader-toc-nav" aria-label="Содержание страницы"></nav>
+              </details>
+              <article id="markdown-reader" class="markdown-reader" tabindex="0" aria-label="Текст выбранной страницы">
+                <p class="reader-empty">Выберите страницу в дереве слева — здесь появится её содержимое.</p>
+              </article>
+              <div class="preview-frame source-frame" id="markdown-source-wrap" hidden>
+                <pre id="markdown-preview" class="markdown-preview" tabindex="0" aria-label="Исходный код Markdown выбранной страницы">Выберите страницу в дереве слева — здесь появится её Markdown.</pre>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <div id="graph-view" class="graph-view" role="tabpanel" aria-labelledby="view-tab-graph" hidden>
+          <section class="graph-panel panel-lite" aria-label="Граф ветки страниц">
+            <div class="graph-head">
+              <div class="graph-head-copy">
+                <p class="panel-kicker">Карта ветки</p>
+                <h3>Граф ответвлений страниц</h3>
+                <p class="graph-sub" id="graph-summary">Вершины — страницы, линии — родительские связи.</p>
+              </div>
+              <div class="graph-toolbar">
+                <div class="graph-legend" aria-hidden="true">
+                  <span><i class="legend-dot root"></i>корень</span>
+                  <span><i class="legend-dot active"></i>выбранная</span>
+                  <span><i class="legend-dot branch"></i>ветви</span>
+                </div>
+                <div class="graph-zoom" role="group" aria-label="Масштаб графа">
+                  <button id="graph-zoom-out" type="button" aria-label="Уменьшить граф">−</button>
+                  <span id="graph-zoom-value" aria-live="polite">100%</span>
+                  <button id="graph-zoom-in" type="button" aria-label="Увеличить граф">+</button>
+                  <button id="graph-fit-button" class="btn btn-small btn-ghost" type="button">Вписать</button>
+                </div>
+              </div>
+            </div>
+            <div class="graph-scroll" id="graph-scroll" tabindex="0" aria-label="Прокручиваемая область графа">
+              <svg id="branch-graph" class="branch-graph" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Граф ответвлений страниц"></svg>
+              <p class="graph-empty" id="graph-empty" hidden>В этом экспорте только одна страница — граф пока пуст.</p>
+            </div>
+            <div class="graph-foot">
+              <p class="graph-foot-copy"><span class="graph-foot-dot" aria-hidden="true"></span>Нажмите на вершину, чтобы открыть страницу в режиме чтения. Цвет линии подсказывает ветвь.</p>
+              <details class="graph-list-details">
+                <summary>Список страниц</summary>
+                <ul id="graph-page-list" class="graph-page-list"></ul>
+              </details>
+            </div>
+          </section>
+        </div>      </div>
+    </section>
+
+    <section id="recent-section" class="recent-section" hidden aria-labelledby="recent-title">
+      <div class="section-heading">
+        <p class="section-kicker">На этом компьютере</p>
+        <h2 id="recent-title">Последние экспорты</h2>
+      </div>
+      <div id="recent-list" class="recent-list"></div>
+    </section>
+
+    <section id="how" class="how-section" aria-labelledby="how-title">
+      <div class="section-heading centered">
+        <p class="section-kicker">Как это устроено</p>
+        <h2 id="how-title">От ссылки до готовой папки — четыре шага</h2>
+        <p class="section-lead">Без браузерной автоматизации, расширений и ручного копирования. Сервис работает с теми же публичными данными страницы, которые видит ваш браузер.</p>
+      </div>
+      <div class="steps-grid">
+        <article class="step-card">
+          <div class="step-num">01</div>
+          <div class="step-icon" aria-hidden="true">⌁</div>
+          <h3>Читает страницу напрямую</h3>
+          <p>Сервис запрашивает публичные данные документа через API Buildin.ai. Запрет выделения и копирования в интерфейсе этому не мешает.</p>
+        </article>
+        <article class="step-card">
+          <div class="step-num">02</div>
+          <div class="step-icon" aria-hidden="true">⑂</div>
+          <h3>Строит карту ветки</h3>
+          <p>Дочерние страницы, ссылки в тексте и упоминания страниц ставятся в очередь обхода. Циклы и дубли распознаются, глубина и число страниц ограничиваются настройками.</p>
+        </article>
+        <article class="step-card">
+          <div class="step-num">03</div>
+          <div class="step-icon" aria-hidden="true">▧</div>
+          <h3>Переносит содержимое</h3>
+          <p>Заголовки, абзацы, списки, чек-листы, цитаты, блоки кода, формулы, таблицы, базы данных, фото и файлы превращаются в переносимый Markdown.</p>
+        </article>
+        <article class="step-card">
+          <div class="step-num">04</div>
+          <div class="step-icon" aria-hidden="true">⇩</div>
+          <h3>Собирает архив</h3>
+          <p>Внутри — index.md, вложенная структура pages/, папка assets/ и manifest.json. Ссылки на дочерние страницы ведут на локальные .md-файлы.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="inside" class="inside-section" aria-labelledby="inside-title">
+      <div class="inside-card">
+        <div class="inside-copy">
+          <p class="section-kicker">Что внутри ZIP</p>
+          <h2 id="inside-title">Структура, которую приятно открыть</h2>
+          <p>Каждая дочерняя страница получает собственную папку и файл <code>index.md</code>. Вложенность повторяет ветку Buildin, а имена начинаются с порядкового номера — файлы идут в том же порядке, что и на странице.</p>
+          <ul class="check-list">
+            <li><span aria-hidden="true">✓</span> Относительные ссылки между страницами и на изображения</li>
+            <li><span aria-hidden="true">✓</span> YAML front matter: источник, родитель, глубина, дата</li>
+            <li><span aria-hidden="true">✓</span> Блок «Дочерние страницы» в конце каждого файла</li>
+            <li><span aria-hidden="true">✓</span> manifest.json со статистикой, деревом и списком вложений</li>
+          </ul>
+        </div>
+        <div class="inside-code" aria-label="Пример структуры архива">
+          <div class="code-window-head"><span class="window-dots"><i></i><i></i><i></i></span><span>экспорт после распаковки</span></div>
+          <pre><span class="c-dim">📦</span> buildin-практическая-работа--0cff84bd/
+<span class="c-line">├─</span> <span class="c-file">index.md</span>
+<span class="c-line">├─</span> <span class="c-dir">pages/</span>
+<span class="c-line">│  ├─</span> <span class="c-dir">01-основы-linux-часть-1--1b87a4ac/</span>
+<span class="c-line">│  │  └─</span> <span class="c-file">index.md</span>
+<span class="c-line">│  └─</span> <span class="c-dir">02-задание-к-работе--5c70b2c8/</span>
+<span class="c-line">│     ├─</span> <span class="c-file">index.md</span>
+<span class="c-line">│     └─</span> <span class="c-dir">01-конфигурационные-файлы--bf0bada3/</span>
+<span class="c-line">│        └─</span> <span class="c-file">index.md</span>
+<span class="c-line">├─</span> <span class="c-dir">assets/</span>
+<span class="c-line">│  ├─</span> <span class="c-file">схема--990e5556.png</span>
+<span class="c-line">│  └─</span> <span class="c-file">…</span>
+<span class="c-line">└─</span> <span class="c-file">manifest.json</span></pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" class="faq-section" aria-labelledby="faq-title">
+      <div class="section-heading centered">
+        <p class="section-kicker">Коротко о важном</p>
+        <h2 id="faq-title">Вопросы и ответы</h2>
+      </div>
+      <div class="faq-grid">
+        <details class="faq-item" open>
+          <summary>Почему получается прочитать текст, если копирование запрещено?</summary>
+          <p>Сервис не выделяет текст на экране, а обращается к публичным данным документа — тем же блокам, из которых Buildin строит страницу. Ограничения интерфейса на копирование на эти данные не влияют.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Какие ссылки попадут в ветку?</summary>
+          <p>Дочерние page-блоки, вложенные страницы, ссылки-упоминания и обычные ссылки Buildin.ai на другие страницы. Страницы коллекций экспортируются таблицей, а не бесконечным списком записей. Внешние сайты не обходятся.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Что будет с видео и большими файлами?</summary>
+          <p>Файлы больше указанного лимита не скачиваются, чтобы архив не вырос до гигабайтов. Вместо этого в Markdown остаётся ссылка на файл. Лимит можно поднять в настройках обхода.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Это официальный сервис Buildin?</summary>
+          <p>Нет. Это независимый локальный инструмент. Он работает только с публично доступными страницами и не обходит пароли и приватные пространства. Используйте его для материалов, которые вы вправе сохранять.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-brand"><span class="brand-mark brand-mark-small" aria-hidden="true"><svg viewBox="0 0 40 40" width="28" height="28" fill="none"><rect width="40" height="40" rx="12" fill="url(#bm-grad2)"/><path d="M11 12.5h11.5l5.5 5.5v9.5H11z" stroke="#fff" stroke-width="2.1" stroke-linejoin="round"/><path d="M22.5 12.5V18H28" stroke="#fff" stroke-width="2.1" stroke-linejoin="round"/><path d="M20 21v6m0 0-2.8-2.8M20 27l2.8-2.8" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><defs><linearGradient id="bm-grad2" x1="2" y1="2" x2="40" y2="40" gradientUnits="userSpaceOnUse"><stop stop-color="#ff704d"/><stop offset="1" stop-color="#dc3c65"/></linearGradient></defs></svg></span> Buildin → Markdown</div>
+      <p>Локальный сервис. Данные уходят только в Buildin.ai за публичным содержимым страниц.</p>
+      <p class="footer-muted">Версия <span id="app-version">1.0.0</span> · Python, без внешних зависимостей</p>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>
