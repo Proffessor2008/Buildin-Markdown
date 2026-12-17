@@ -7,10 +7,10 @@
   <meta name="theme-color" content="#f7f4ed">
   <title>Buildin → Markdown — экспорт целой ветки страниц</title>
   <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/static/styles.css?v=1.1.0">
-  <script src="/static/vendor/marked.umd.js?v=1.1.0" defer></script>
-  <script src="/static/vendor/purify.min.js?v=1.1.0" defer></script>
-  <script src="/static/app.js?v=1.1.0" defer></script>
+  <link rel="stylesheet" href="/static/styles.css?v=1.2.1">
+  <script src="/static/vendor/marked.umd.js?v=1.2.1" defer></script>
+  <script src="/static/vendor/purify.min.js?v=1.2.1" defer></script>
+  <script src="/static/app.js?v=1.2.1" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Перейти к содержимому</a>
@@ -33,8 +33,13 @@
         <a href="#how">Как это работает</a>
         <a href="#inside">Что в архиве</a>
         <a href="#faq">Вопросы</a>
+        <a class="topnav-repo" href="https://github.com/Proffessor2008/Buildin-Markdown" target="_blank" rel="noopener noreferrer" title="Репозиторий проекта на GitHub" aria-label="Репозиторий проекта Buildin-Markdown на GitHub — поставить звезду (откроется в новой вкладке)">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M12 2.6l2.86 5.8 6.4.93-4.63 4.51 1.1 6.37L12 17.2l-5.73 3.01 1.1-6.37L2.74 9.33l6.4-.93L12 2.6Z"/></svg>
+          <span>GitHub</span>
+          <span class="topnav-repo-arrow" aria-hidden="true">↗</span>
+        </a>
       </nav>
-      <a class="top-cta" href="#export">Начать экспорт</a>
+      <a class="top-cta" href="#export-form">Начать экспорт</a>
     </div>
   </header>
 
@@ -206,6 +211,20 @@
           <div class="rstat"><span class="rstat-ico" aria-hidden="true">↧</span><span class="rstat-label">Объём вложений</span><strong id="stat-bytes">0 МБ</strong><small id="stat-bytes-note">локальные файлы</small></div>
           <div class="rstat"><span class="rstat-ico" aria-hidden="true">⌘</span><span class="rstat-label">Внутренних связей</span><strong id="stat-links">0</strong><small id="stat-links-note">переписаны на .md</small></div>
         </div>
+
+        <aside class="support-card" aria-label="Поддержать проект">
+          <div class="support-copy">
+            <span class="support-star" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor"><path d="M12 2.6l2.86 5.8 6.4.93-4.63 4.51 1.1 6.37L12 17.2l-5.73 3.01 1.1-6.37L2.74 9.33l6.4-.93L12 2.6Z"/></svg>
+            </span>
+            <p><strong>Сервис оказался полезен?</strong><span>Поставьте звёздочку репозиторию на GitHub — это помогает проекту развиваться.</span></p>
+          </div>
+          <a class="support-link" href="https://github.com/Proffessor2008/Buildin-Markdown" target="_blank" rel="noopener noreferrer" aria-label="Открыть репозиторий Buildin-Markdown на GitHub и поддержать проект звездой (откроется в новой вкладке)">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true"><path d="M12 2.8l2.85 5.77 6.37.93-4.61 4.49 1.09 6.34L12 17.25l-5.7 3.08 1.09-6.34-4.61-4.49 6.37-.93L12 2.8Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+            <span>Поставить звезду</span>
+            <span class="support-external" aria-hidden="true">↗</span>
+          </a>
+        </aside>
 
         <div class="view-bar">
           <div class="view-tabs" role="tablist" aria-label="Как показать экспорт">

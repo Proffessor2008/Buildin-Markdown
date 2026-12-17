@@ -15,6 +15,13 @@ class WebAssetsTests(unittest.TestCase):
         html = (WEB / "index.html").read_text("utf-8")
         self.assertIn("/static/vendor/marked.umd.js", html)
         self.assertIn("/static/vendor/purify.min.js", html)
+        self.assertIn("https://github.com/Proffessor2008/Buildin-Markdown", html)
+        self.assertIn("Поставьте звёздочку репозиторию на GitHub", html)
+        self.assertIn('class="support-card"', html)
+        self.assertIn('class="topnav-repo"', html)
+        self.assertIn('href="#export-form"', html)
+        self.assertIn('class="support-link"', html)
+        self.assertIn('.support-card', (WEB / 'styles.css').read_text('utf-8'))
         for element_id in (
             "view-tab-reader", "view-tab-graph", "reader-view", "graph-view",
             "markdown-reader", "markdown-preview", "reader-toc-nav", "branch-graph",

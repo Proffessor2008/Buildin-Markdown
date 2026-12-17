@@ -21,7 +21,7 @@ Layero выдаст проекту основной адрес вида **`https
 
 - сервер слушает `0.0.0.0:$PORT` (по умолчанию 8080);
 - `DATA_DIR=/home/app/data` — каталог временных задач и экспортов;
-- `GET /api/health` отвечает JSON `{"ok":true,"version":"1.1.0",...}`;
+- `GET /api/health` отвечает JSON `{"ok":true,"version":"1.2.1",...}`;
 - внешние библиотеки не нужны: Python-код использует только стандартную библиотеку, а `marked` и `DOMPurify` уже лежат в `buildin_export/web/vendor/`.
 
 ## Шаг 1. Обновите GitHub-репозиторий
@@ -80,7 +80,7 @@ Layero прочитает `layero.json`, выберет тип **Dockerfile** и
    Invoke-RestMethod "https://<имя-проекта>.layero.app/api/health"
    ```
 
-   Ожидаемый ответ: `ok: True`, `version: 1.1.0`.
+   Ожидаемый ответ: `ok: True`, `version: 1.2.1`.
 
 4. Вставьте ссылку на публичную страницу Buildin.ai, запустите экспорт, откройте вкладки «Читать» и «Граф ветки», скачайте ZIP.
 
